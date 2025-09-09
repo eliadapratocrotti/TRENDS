@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visualizzatore di tendenze di ricerca</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .card {
+            background-color: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .loading-spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            border-left-color: #4f46e5;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 p-4 sm:p-8">
+
+    <div class="container space-y-6">
+        <div class="card">
+            <h1 class="text-2xl sm:text-3xl font-bold text-center text-gray-800 mb-2">Visualizzatore di tendenze di ricerca</h1>
+            <p class="text-sm text-center text-gray-500 mb-6">Ottieni i trend di ricerca in tempo reale. Poiché non c'è un'API ufficiale di Google, questa è una simulazione.</p>
+            
+            <div id="status-message" class="text-center text-red-500 mb-4" style="display: none;"></div>
+
+            <div class="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-4">
+                <input type="text" id="topic-input" placeholder="Esplora un argomento..." class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <button id="search-button" class="w-full sm:w-auto px-6 py-3 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-700 transition duration-200">Cerca</button>
+            </div>
+        </div>
+
+        <div class="card" id="results-container" style="display:none;">
+            <h2 class="text-xl font-bold text-gray-800 mb-4">Tendenze attuali</h2>
+            <div id="loading-spinner" class="flex justify-center my-8" style="display: none;">
+                <div class="loading-spinner"></div>
+            </div>
+            <ul id="trends-list" class="space-y-4">
+                <!-- I risultati delle tendenze verranno visualizzati qui -->
+            </ul>
+        </div>
+
+    </div>
+
+    <script>
+        // Registra il service worker se il browser lo supporta
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('service-worker.js').then(registration => {
+                    console.log('Service Worker registrato con successo:', registration);
+                }).catch(err => {
+                    console.error('Registrazione Service Worker fallita:', err);
+                });
+            });
+        }
+        
+        const searchButton = document.getElementById('search-button');
+        const resultsContainer = document.getElementById('results-container');
+        const trendsList = document.getElementById('trends-list');
+        const loadingSpinner = document.getElementById('loading-spinner');
+        const statusMessage = document.getElementById('status-message');
+
+        // Questa funzione simula la chiamata a una "finta API"
+        function fetchTrends(topic = '') {
+            return new Promise(resolve => {
+                setTimeout(() => {
+                    const trends = [
+                        "Intelligenza Artificiale",
+                        "Elezioni europee",
+                        "Festival di Sanremo",
+                        "Nuove uscite Netflix",
+                        "Previsioni meteo",
+                        "Ricette estive",
+                        "Euro 2024",
+                        "Cambiamento climatico",
+                        "Tecnologia 5G",
+                        "Lancio di razzi SpaceX"
+                    ];
+                    // Se l'utente cerca un argomento specifico, simuliamo risultati correlati
+                    const filteredTrends = topic ? trends.filter(t => t.toLowerCase().includes(topic.toLowerCase())) : trends;
+                    resolve(filteredTrends);
+                }, 1500); // Ritardo simulato di 1.5 secondi
+            });
+        }
+
+        async function displayTrends(topic = '') {
+            trendsList.innerHTML = '';
+            resultsContainer.style.display = 'block';
+            loadingSpinner.style.display = 'flex';
+            statusMessage.style.display = 'none';
+
+            try {
+                const trends = await fetchTrends(topic);
+
+                loadingSpinner.style.display = 'none';
+
+                if (trends.length === 0) {
+                    statusMessage.textContent = 'Nessun risultato trovato per la tua ricerca.';
+                    statusMessage.style.display = 'block';
+                    resultsContainer.style.display = 'none';
+                    return;
+                }
+
+                trends.forEach(trend => {
+                    const listItem = document.createElement('li');
+                    listItem.className = 'p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors duration-200 cursor-pointer flex items-center justify-between';
+                    
+                    const trendText = document.createElement('span');
+                    trendText.className = 'font-medium text-gray-700';
+                    trendText.textContent = trend;
+
+                    const icon = document.createElement('svg');
+                    icon.className = 'w-5 h-5 text-indigo-500';
+                    icon.setAttribute('fill', 'currentColor');
+                    icon.setAttribute('viewBox', '0 0 20 20');
+                    icon.innerHTML = `<path d="M11 3a1 1 0 100 2h6a1 1 0 100-2h-6zM11 7a1 1 0 100 2h6a1 1 0 100-2h-6zM11 11a1 1 0 100 2h6a1 1 0 100-2h-6zM11 15a1 1 0 100 2h6a1 1 0 100-2h-6zM3 3a1 1 0 100 2h2a1 1 0 100-2H3zM3 7a1 1 0 100 2h2a1 1 0 100-2H3zM3 11a1 1 0 100 2h2a1 1 0 100-2H3zM3 15a1 1 0 100 2h2a1 1 0 100-2H3z"></path>`;
+
+                    listItem.appendChild(trendText);
+                    listItem.appendChild(icon);
+                    trendsList.appendChild(listItem);
+                });
+
+            } catch (error) {
+                console.error("Errore nel recupero dei trend:", error);
+                loadingSpinner.style.display = 'none';
+                statusMessage.textContent = 'Si è verificato un errore. Per favore, riprova.';
+                statusMessage.style.display = 'block';
+            }
+        }
+
+        // Carica i trend di default all'avvio
+        document.addEventListener('DOMContentLoaded', () => {
+            displayTrends();
+        });
+
+        // Evento per il click sul pulsante di ricerca
+        searchButton.addEventListener('click', () => {
+            const topic = document.getElementById('topic-input').value;
+            displayTrends(topic);
+        });
+
+        // Evento per la pressione del tasto "Invio"
+        document.getElementById('topic-input').addEventListener('keypress', (event) => {
+            if (event.key === 'Enter') {
+                const topic = document.getElementById('topic-input').value;
+                displayTrends(topic);
+            }
+        });
+    </script>
+</body>
+</html>
+
