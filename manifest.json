@@ -1,0 +1,21 @@
+{
+"name": "Visualizzatore Trend",
+"short_name": "Trend Viewer",
+"description": "Visualizza i trend di ricerca in tempo reale.",
+"start_url": "/",
+"display": "standalone",
+"background_color": "#f3f4f6",
+"theme_color": "#4f46e5",
+"icons": [
+{
+"src": "https://www.google.com/search?q=https://placehold.co/192x192/4f46e5/ffffff%3Ftext%3DTV",
+"sizes": "192x192",
+"type": "image/png"
+},
+{
+"src": "https://www.google.com/search?q=https://placehold.co/512x512/4f46e5/ffffff%3Ftext%3DTV",
+"sizes": "512x512",
+"type": "image/png"
+}
+]
+}
